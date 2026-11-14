@@ -13,13 +13,26 @@
       -webkit-tap-highlight-color: transparent;
       background-color: #f7f6f3;
     }
-    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background-color: #d6d3d1; border-radius: 20px; }
     .no-select { user-select: none; -webkit-user-select: none; }
     /* Toggle Switch Styles */
     .toggle-checkbox:checked { transform: translateX(1.25rem) !important; border-color: #f43f5e !important; }
     .toggle-checkbox:checked + .toggle-label { background-color: #f43f5e !important; }
+    
+    /* 讓表格內隱形輸入框在 Focus 時有過渡效果 */
+    .editable-input {
+      transition: all 0.2s ease;
+    }
+    .editable-input:hover {
+      background-color: #f5f5f4;
+    }
+    .editable-input:focus {
+      background-color: #ffffff;
+      border-color: #8b7e74;
+      box-shadow: 0 0 0 3px rgba(139, 126, 116, 0.1);
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden text-stone-800 flex flex-col no-select">
@@ -149,7 +162,7 @@
     <div id="inventory-view" class="absolute inset-0 flex flex-col w-full h-full opacity-0 pointer-events-none z-0 bg-stone-50 overflow-y-auto custom-scroll">
       <!-- Top: Add/Edit Form -->
       <section class="p-6 md:p-8 bg-white border-b border-stone-200 shadow-sm shrink-0 relative z-10">
-        <div class="max-w-4xl mx-auto">
+        <div class="max-w-6xl mx-auto">
           <h2 class="text-xl font-semibold mb-6 text-stone-800 flex items-center gap-2">
             <i class="ph ph-plus-circle text-[#8b7e74]"></i> 新增 / 編輯商品
           </h2>
@@ -194,13 +207,13 @@
         </div>
       </section>
 
-      <!-- Bottom: Inventory List with Category Tabs & Editable Fields -->
-      <section class="p-6 md:p-8">
-        <div class="max-w-4xl mx-auto">
-          <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+      <!-- Bottom: Editable Inventory List (Table View) -->
+      <section class="p-6 md:p-8 flex-1">
+        <div class="max-w-6xl mx-auto w-full h-full flex flex-col">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 shrink-0">
             <div>
-              <h2 class="text-xl font-bold text-stone-700">快速庫存視圖</h2>
-              <p class="text-xs text-stone-400 mt-0.5">點擊下方欄位可直接修改名稱、價格或數量</p>
+              <h2 class="text-xl font-bold text-stone-700">快速庫存設定表</h2>
+              <p class="text-xs text-stone-400 mt-0.5">點擊下方表格欄位，即可直接打字修改商品資料</p>
             </div>
             <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
               <!-- 類別篩選按鈕 -->
@@ -214,8 +227,26 @@
               <span class="text-sm text-stone-500 bg-white px-3 py-1.5 rounded-xl border border-stone-200 shadow-sm font-medium shrink-0" id="inv-count">共 0 件</span>
             </div>
           </div>
-          <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Cards injected here -->
+          
+          <!-- 新版條列式清單 (Table) -->
+          <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-stone-200 overflow-hidden flex-1 flex flex-col">
+            <div class="overflow-x-auto custom-scroll flex-1">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead class="sticky top-0 z-10 bg-[#F9F7F2] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                  <tr class="text-stone-500 text-sm border-b border-stone-200">
+                    <th class="p-4 font-semibold w-28 text-center md:text-left">編號 (SKU)</th>
+                    <th class="p-4 font-semibold w-24 text-center">類別</th>
+                    <th class="p-4 font-semibold min-w-[200px]">品項名稱</th>
+                    <th class="p-4 font-semibold text-right w-36">售價 (TWD)</th>
+                    <th class="p-4 font-semibold text-center w-28">庫存數量</th>
+                    <th class="p-4 font-semibold text-center w-20">刪除</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-list" class="divide-y divide-stone-100 bg-white">
+                  <!-- List items injected here -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -238,7 +269,7 @@
               <thead>
                 <tr class="bg-stone-100/50 text-stone-500 text-sm border-b border-stone-200">
                   <th class="p-4 font-semibold w-32">編號 (SKU)</th>
-                  <th class="p-4 font-semibold w-24">類別</th>
+                  <th class="p-4 font-semibold w-24 text-center">類別</th>
                   <th class="p-4 font-semibold">品項名稱</th>
                   <th class="p-4 font-semibold text-right w-32">原價</th>
                   <th class="p-4 font-semibold text-right w-32">售價</th>
@@ -558,6 +589,7 @@
     }
 
     function deleteInventoryItem(sku) {
+      if(!confirm(`確定要刪除商品編號 ${sku} 嗎？`)) return;
       inventory = inventory.filter(item => item.sku !== sku);
       saveToLocal();
       renderInventory();
@@ -581,7 +613,7 @@
       renderInventory();
     }
 
-    // --- 卡片內直接修改處理 (帶防抖與防跳掉) ---
+    // --- 表格內直接修改處理 (帶防抖與防跳掉) ---
     function handleInlineUpdate(sku, field, value) {
       const item = inventory.find(i => i.sku === sku);
       if (!item) return;
@@ -603,9 +635,9 @@
       }, 1000);
     }
 
-    // --- 渲染庫存卡片 (支援分類與即時修改) ---
+    // --- 渲染庫存卡片改為：條列式清單 (Table View) ---
     function renderInventory() {
-      const focusState = saveFocusState(); // 保持焦點，打字絕不跳掉
+      const focusState = saveFocusState(); 
 
       const filteredInventory = currentInventoryCategory === '全部'
         ? inventory 
@@ -615,10 +647,12 @@
 
       if (filteredInventory.length === 0) {
         inventoryList.innerHTML = `
-          <div class="col-span-full flex flex-col items-center justify-center text-stone-400 py-20 bg-white rounded-2xl border border-stone-100 shadow-sm">
-            <i class="ph ph-package text-5xl mb-3 opacity-50"></i>
-            <p class="font-medium">此類別尚未建立任何商品</p>
-          </div>`;
+          <tr>
+            <td colspan="6" class="p-16 text-center text-stone-400 bg-white">
+              <i class="ph ph-package text-5xl mb-4 block opacity-30"></i>
+              <p class="font-medium">此類別尚未建立任何商品庫存</p>
+            </td>
+          </tr>`;
         restoreFocusState(focusState);
         return;
       }
@@ -626,40 +660,34 @@
       const sortedInventory = [...filteredInventory].sort((a, b) => a.sku.localeCompare(b.sku));
       
       inventoryList.innerHTML = sortedInventory.map(item => `
-        <div class="bg-white p-5 rounded-2xl border border-stone-100 shadow-sm flex flex-col relative group transition-all hover:shadow-md gap-3">
-          <div class="flex justify-between items-start">
-            <div class="flex gap-2 items-center">
-              <span class="bg-stone-100 text-stone-600 text-xs font-bold px-2.5 py-1 rounded-md tracking-wider">${item.sku}</span>
-              <span class="text-[10px] bg-rose-50 text-rose-600 px-2 py-1 rounded-md font-medium">${item.category || '未分類'}</span>
-            </div>
-            <button onclick="deleteInventoryItem('${item.sku}')" class="text-stone-300 hover:text-red-500 transition-colors p-1.5 bg-stone-50 rounded-lg">
-              <i class="ph ph-trash"></i>
-            </button>
-          </div>
-
-          <!-- 品項名稱可直接編輯 -->
-          <div>
-            <label class="text-[10px] text-stone-400 block mb-0.5 font-medium">品項名稱</label>
+        <tr class="hover:bg-stone-50/50 transition-colors group">
+          <td class="p-4 align-middle text-center md:text-left">
+            <span class="inline-block bg-stone-100 text-stone-600 text-xs font-bold px-2.5 py-1 rounded-md tracking-wider border border-stone-200">${item.sku}</span>
+          </td>
+          <td class="p-4 align-middle text-center">
+            <span class="text-xs bg-rose-50 text-rose-600 px-2 py-1 rounded-md font-medium border border-rose-100">${item.category || '未分類'}</span>
+          </td>
+          <td class="p-2 align-middle">
             <input type="text" id="name_${item.sku}" value="${item.name}" 
               oninput="handleInlineUpdate('${item.sku}', 'name', this.value)"
-              class="w-full font-bold text-stone-800 text-base bg-stone-50/60 border border-stone-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-[#8b7e74] transition-all">
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-stone-50">
-            <div>
-              <label class="text-[10px] text-stone-400 block mb-0.5 font-medium">售價 (TWD)</label>
-              <input type="number" id="price_${item.sku}" value="${item.price}" min="0"
-                oninput="handleInlineUpdate('${item.sku}', 'price', this.value)"
-                class="w-full font-bold text-stone-900 text-sm bg-stone-50/60 border border-stone-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-[#8b7e74] transition-all">
-            </div>
-            <div>
-              <label class="text-[10px] text-stone-400 block mb-0.5 font-medium">庫存數量</label>
-              <input type="number" id="qty_${item.sku}" value="${item.quantity}" min="0"
-                oninput="handleInlineUpdate('${item.sku}', 'quantity', this.value)"
-                class="w-full font-bold text-sm ${item.quantity <= 0 ? 'text-red-500 bg-red-50/30' : 'text-emerald-600 bg-stone-50/60'} border border-stone-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-[#8b7e74] transition-all text-center">
-            </div>
-          </div>
-        </div>
+              class="editable-input w-full font-bold text-stone-800 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none">
+          </td>
+          <td class="p-2 align-middle">
+            <input type="number" id="price_${item.sku}" value="${item.price}" min="0"
+              oninput="handleInlineUpdate('${item.sku}', 'price', this.value)"
+              class="editable-input w-full font-bold text-stone-900 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-right">
+          </td>
+          <td class="p-2 align-middle">
+            <input type="number" id="qty_${item.sku}" value="${item.quantity}" min="0"
+              oninput="handleInlineUpdate('${item.sku}', 'quantity', this.value)"
+              class="editable-input w-full font-bold text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-center ${item.quantity <= 0 ? 'text-red-500' : 'text-emerald-600'}">
+          </td>
+          <td class="p-4 align-middle text-center">
+            <button onclick="deleteInventoryItem('${item.sku}')" class="text-stone-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all active:scale-95">
+              <i class="ph ph-trash text-lg"></i>
+            </button>
+          </td>
+        </tr>
       `).join('');
 
       restoreFocusState(focusState);
@@ -683,7 +711,7 @@
           <td class="p-4 text-stone-800 font-semibold text-sm">
             <span class="bg-stone-100 group-hover:bg-white text-stone-600 px-2.5 py-1 rounded-md tracking-wider border border-stone-200 transition-colors">${item.sku}</span>
           </td>
-          <td class="p-4 text-stone-500 text-sm">
+          <td class="p-4 text-stone-500 text-sm text-center">
             <span class="bg-stone-50 px-2 py-1 rounded-md border border-stone-100 font-medium">${item.category || '未分類'}</span>
           </td>
           <td class="p-4 text-stone-700 font-medium">${item.name}</td>
