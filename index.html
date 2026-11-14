@@ -237,7 +237,9 @@
                     <th class="p-4 font-semibold w-28 text-center md:text-left">編號 (SKU)</th>
                     <th class="p-4 font-semibold w-24 text-center">類別</th>
                     <th class="p-4 font-semibold min-w-[200px]">品項名稱</th>
-                    <th class="p-4 font-semibold text-right w-36">售價 (TWD)</th>
+                    <!-- 【新增】原價欄位 -->
+                    <th class="p-4 font-semibold text-right w-28">原價</th>
+                    <th class="p-4 font-semibold text-right w-28">售價 (TWD)</th>
                     <th class="p-4 font-semibold text-center w-28">庫存數量</th>
                     <th class="p-4 font-semibold text-center w-20">刪除</th>
                   </tr>
@@ -622,6 +624,8 @@
         item.name = value;
       } else if (field === 'price') {
         item.price = Math.max(0, parseInt(value) || 0);
+      } else if (field === 'origPrice') {
+        item.origPrice = Math.max(0, parseInt(value) || 0);
       } else if (field === 'quantity') {
         item.quantity = Math.max(0, parseInt(value) || 0);
       }
@@ -648,7 +652,7 @@
       if (filteredInventory.length === 0) {
         inventoryList.innerHTML = `
           <tr>
-            <td colspan="6" class="p-16 text-center text-stone-400 bg-white">
+            <td colspan="7" class="p-16 text-center text-stone-400 bg-white">
               <i class="ph ph-package text-5xl mb-4 block opacity-30"></i>
               <p class="font-medium">此類別尚未建立任何商品庫存</p>
             </td>
@@ -671,6 +675,12 @@
             <input type="text" id="name_${item.sku}" value="${item.name}" 
               oninput="handleInlineUpdate('${item.sku}', 'name', this.value)"
               class="editable-input w-full font-bold text-stone-800 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none">
+          </td>
+          <!-- 【新增】原價的隱藏輸入框 -->
+          <td class="p-2 align-middle">
+            <input type="number" id="origPrice_${item.sku}" value="${item.origPrice || ''}" min="0" placeholder="-"
+              oninput="handleInlineUpdate('${item.sku}', 'origPrice', this.value)"
+              class="editable-input w-full font-medium text-stone-500 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-right placeholder:text-stone-300">
           </td>
           <td class="p-2 align-middle">
             <input type="number" id="price_${item.sku}" value="${item.price}" min="0"
