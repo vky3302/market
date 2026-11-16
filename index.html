@@ -168,11 +168,11 @@
           </h2>
           <form id="inventory-form" class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-4 items-end" onsubmit="event.preventDefault(); saveInventoryItem();">
             <div class="md:col-span-2">
-              <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">編號 (SKU) *</label>
+              <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">編號 (SKU) *</label>
               <input type="text" id="inv-sku" required class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 uppercase transition-colors placeholder:text-stone-300" placeholder="例如：A01">
             </div>
             <div class="md:col-span-2">
-              <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">類別 *</label>
+              <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">類別 *</label>
               <select id="inv-category" onchange="autoGenerateSKU()" required class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors text-stone-700">
                 <option value="服飾">服飾</option>
                 <option value="包包">包包</option>
@@ -180,22 +180,26 @@
                 <option value="小物">小物</option>
               </select>
             </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">品項名稱 *</label>
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">品項名稱 *</label>
               <input type="text" id="inv-name" required class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors" placeholder="例如：麂皮幹部外套">
             </div>
-            <div class="grid grid-cols-2 gap-3 md:col-span-3">
+            <div class="grid grid-cols-3 gap-2 md:col-span-4">
               <div>
-                <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">原價</label>
+                <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">批價 (KRW)</label>
+                <input type="number" id="inv-krw-price" min="0" oninput="document.getElementById('inv-orig-price').value = this.value ? Math.round(this.value / 38 + 30) : ''" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors" placeholder="0">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">成本 (TWD)</label>
                 <input type="number" id="inv-orig-price" min="0" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors" placeholder="0">
               </div>
               <div>
-                <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">售價 *</label>
+                <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">售價 (TWD) *</label>
                 <input type="number" id="inv-price" required min="0" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors" placeholder="0">
               </div>
             </div>
             <div class="md:col-span-1">
-              <label class="block text-xs font-medium text-stone-500 mb-1 uppercase tracking-wider">數量 *</label>
+              <label class="block text-[11px] font-medium text-stone-500 mb-1 uppercase tracking-wider">數量 *</label>
               <input type="number" id="inv-qty" required min="0" class="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#8b7e74] focus:ring-2 focus:ring-[#8b7e74]/20 transition-colors font-bold text-center" placeholder="0">
             </div>
             <div class="md:col-span-1">
@@ -213,7 +217,7 @@
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 shrink-0">
             <div>
               <h2 class="text-xl font-bold text-stone-700">快速庫存設定表</h2>
-              <p class="text-xs text-stone-400 mt-0.5">點擊下方表格欄位，即可直接打字修改商品資料</p>
+              <p class="text-xs text-stone-400 mt-0.5">點擊下方表格欄位，即可直接打字修改商品資料，輸入韓幣批價會自動計算成本。</p>
             </div>
             <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
               <!-- 類別篩選按鈕 -->
@@ -231,17 +235,18 @@
           <!-- 新版條列式清單 (Table) -->
           <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-stone-200 overflow-hidden flex-1 flex flex-col">
             <div class="overflow-x-auto custom-scroll flex-1">
-              <table class="w-full text-left border-collapse min-w-[700px]">
+              <table class="w-full text-left border-collapse min-w-[800px]">
                 <thead class="sticky top-0 z-10 bg-[#F9F7F2] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
                   <tr class="text-stone-500 text-sm border-b border-stone-200">
                     <th class="p-4 font-semibold w-28 text-center md:text-left">編號 (SKU)</th>
                     <th class="p-4 font-semibold w-24 text-center">類別</th>
-                    <th class="p-4 font-semibold min-w-[200px]">品項名稱</th>
-                    <!-- 【新增】原價欄位 -->
-                    <th class="p-4 font-semibold text-right w-28">原價</th>
-                    <th class="p-4 font-semibold text-right w-28">售價 (TWD)</th>
-                    <th class="p-4 font-semibold text-center w-28">庫存數量</th>
-                    <th class="p-4 font-semibold text-center w-20">刪除</th>
+                    <th class="p-4 font-semibold min-w-[180px]">品項名稱</th>
+                    <!-- 【新增】批價與成本欄位 -->
+                    <th class="p-4 font-semibold text-right w-24">批價 (KRW)</th>
+                    <th class="p-4 font-semibold text-right w-24">成本 (TWD)</th>
+                    <th class="p-4 font-semibold text-right w-24">售價 (TWD)</th>
+                    <th class="p-4 font-semibold text-center w-24">庫存數量</th>
+                    <th class="p-4 font-semibold text-center w-16">刪除</th>
                   </tr>
                 </thead>
                 <tbody id="inventory-list" class="divide-y divide-stone-100 bg-white">
@@ -267,15 +272,16 @@
         </div>
         <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-stone-200 overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[700px]">
+            <table class="w-full text-left border-collapse min-w-[800px]">
               <thead>
                 <tr class="bg-stone-100/50 text-stone-500 text-sm border-b border-stone-200">
-                  <th class="p-4 font-semibold w-32">編號 (SKU)</th>
+                  <th class="p-4 font-semibold w-28">編號 (SKU)</th>
                   <th class="p-4 font-semibold w-24 text-center">類別</th>
-                  <th class="p-4 font-semibold">品項名稱</th>
-                  <th class="p-4 font-semibold text-right w-32">原價</th>
-                  <th class="p-4 font-semibold text-right w-32">售價</th>
-                  <th class="p-4 font-semibold text-center w-32">數量</th>
+                  <th class="p-4 font-semibold min-w-[180px]">品項名稱</th>
+                  <th class="p-4 font-semibold text-right w-28">批價 (KRW)</th>
+                  <th class="p-4 font-semibold text-right w-28">成本 (TWD)</th>
+                  <th class="p-4 font-semibold text-right w-28">售價 (TWD)</th>
+                  <th class="p-4 font-semibold text-center w-28">數量</th>
                 </tr>
               </thead>
               <tbody id="overview-list" class="divide-y divide-stone-100">
@@ -559,6 +565,7 @@
       const sku = document.getElementById('inv-sku').value.trim().toUpperCase();
       const category = document.getElementById('inv-category').value;
       const name = document.getElementById('inv-name').value.trim();
+      const krwPrice = parseInt(document.getElementById('inv-krw-price').value) || 0;
       const origPrice = parseInt(document.getElementById('inv-orig-price').value) || 0;
       const price = parseInt(document.getElementById('inv-price').value) || 0;
       const quantity = parseInt(document.getElementById('inv-qty').value) || 0;
@@ -566,9 +573,9 @@
       
       const existingIndex = inventory.findIndex(item => item.sku === sku);
       if (existingIndex > -1) {
-        inventory[existingIndex] = { sku, category, name, origPrice, price, quantity };
+        inventory[existingIndex] = { sku, category, name, krwPrice, origPrice, price, quantity };
       } else {
-        inventory.push({ sku, category, name, origPrice, price, quantity });
+        inventory.push({ sku, category, name, krwPrice, origPrice, price, quantity });
       }
       saveToLocal();
       renderInventory();
@@ -624,6 +631,18 @@
         item.name = value;
       } else if (field === 'price') {
         item.price = Math.max(0, parseInt(value) || 0);
+      } else if (field === 'krwPrice') {
+        item.krwPrice = Math.max(0, parseInt(value) || 0);
+        if (value && item.krwPrice > 0) {
+            // 自動計算成本並更新
+            item.origPrice = Math.round((item.krwPrice / 38) + 30);
+            const origPriceInput = document.getElementById(`origPrice_${sku}`);
+            if (origPriceInput) origPriceInput.value = item.origPrice;
+        } else {
+            item.origPrice = 0;
+            const origPriceInput = document.getElementById(`origPrice_${sku}`);
+            if (origPriceInput) origPriceInput.value = '';
+        }
       } else if (field === 'origPrice') {
         item.origPrice = Math.max(0, parseInt(value) || 0);
       } else if (field === 'quantity') {
@@ -652,7 +671,7 @@
       if (filteredInventory.length === 0) {
         inventoryList.innerHTML = `
           <tr>
-            <td colspan="7" class="p-16 text-center text-stone-400 bg-white">
+            <td colspan="8" class="p-16 text-center text-stone-400 bg-white">
               <i class="ph ph-package text-5xl mb-4 block opacity-30"></i>
               <p class="font-medium">此類別尚未建立任何商品庫存</p>
             </td>
@@ -674,23 +693,27 @@
           <td class="p-2 align-middle">
             <input type="text" id="name_${item.sku}" value="${item.name}" 
               oninput="handleInlineUpdate('${item.sku}', 'name', this.value)"
-              class="editable-input w-full font-bold text-stone-800 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none">
+              class="editable-input w-full font-bold text-stone-800 text-sm bg-transparent border border-transparent rounded-lg px-2 py-2 outline-none">
           </td>
-          <!-- 【新增】原價的隱藏輸入框 -->
+          <td class="p-2 align-middle">
+            <input type="number" id="krwPrice_${item.sku}" value="${item.krwPrice || ''}" min="0" placeholder="-"
+              oninput="handleInlineUpdate('${item.sku}', 'krwPrice', this.value)"
+              class="editable-input w-full font-medium text-stone-500 text-sm bg-transparent border border-transparent rounded-lg px-2 py-2 outline-none text-right placeholder:text-stone-300">
+          </td>
           <td class="p-2 align-middle">
             <input type="number" id="origPrice_${item.sku}" value="${item.origPrice || ''}" min="0" placeholder="-"
               oninput="handleInlineUpdate('${item.sku}', 'origPrice', this.value)"
-              class="editable-input w-full font-medium text-stone-500 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-right placeholder:text-stone-300">
+              class="editable-input w-full font-medium text-stone-500 text-sm bg-transparent border border-transparent rounded-lg px-2 py-2 outline-none text-right placeholder:text-stone-300">
           </td>
           <td class="p-2 align-middle">
             <input type="number" id="price_${item.sku}" value="${item.price}" min="0"
               oninput="handleInlineUpdate('${item.sku}', 'price', this.value)"
-              class="editable-input w-full font-bold text-stone-900 text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-right">
+              class="editable-input w-full font-bold text-stone-900 text-sm bg-transparent border border-transparent rounded-lg px-2 py-2 outline-none text-right">
           </td>
           <td class="p-2 align-middle">
             <input type="number" id="qty_${item.sku}" value="${item.quantity}" min="0"
               oninput="handleInlineUpdate('${item.sku}', 'quantity', this.value)"
-              class="editable-input w-full font-bold text-sm bg-transparent border border-transparent rounded-lg px-3 py-2 outline-none text-center ${item.quantity <= 0 ? 'text-red-500' : 'text-emerald-600'}">
+              class="editable-input w-full font-bold text-sm bg-transparent border border-transparent rounded-lg px-2 py-2 outline-none text-center ${item.quantity <= 0 ? 'text-red-500' : 'text-emerald-600'}">
           </td>
           <td class="p-4 align-middle text-center">
             <button onclick="deleteInventoryItem('${item.sku}')" class="text-stone-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all active:scale-95">
@@ -709,7 +732,7 @@
       if (inventory.length === 0) {
         overviewList.innerHTML = `
           <tr>
-            <td colspan="6" class="p-12 text-center text-stone-400 bg-white">
+            <td colspan="7" class="p-12 text-center text-stone-400 bg-white">
               <i class="ph ph-table text-4xl mb-3 block opacity-30"></i> 目前尚無任何庫存資料
             </td>
           </tr>`;
@@ -725,6 +748,7 @@
             <span class="bg-stone-50 px-2 py-1 rounded-md border border-stone-100 font-medium">${item.category || '未分類'}</span>
           </td>
           <td class="p-4 text-stone-700 font-medium">${item.name}</td>
+          <td class="p-4 text-stone-400 text-right">${item.krwPrice ? '₩' + item.krwPrice.toLocaleString() : '-'}</td>
           <td class="p-4 text-stone-400 text-right">${item.origPrice ? '$' + item.origPrice.toLocaleString() : '-'}</td>
           <td class="p-4 text-stone-900 font-bold text-right">$${item.price.toLocaleString()}</td>
           <td class="p-4 text-center">
