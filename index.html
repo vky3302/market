@@ -37,7 +37,7 @@
         </h1>
       </div>
       <div class="flex items-center gap-3 text-xs md:text-sm text-stone-500 font-medium">
-        <button onclick="syncFromCloud()" id="sync-btn" class="flex items-center gap-1 md:gap-1.5 bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-lg transition-colors active:scale-95 text-stone-600">
+        <button onclick="syncFromCloud(true)" id="sync-btn" class="flex items-center gap-1 md:gap-1.5 bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-lg transition-colors active:scale-95 text-stone-600">
           <i class="ph ph-arrows-clockwise text-base md:text-lg"></i>
           <span>同步</span>
         </button>
@@ -66,7 +66,6 @@
             <h2 class="text-xl md:text-2xl font-bold text-stone-700">輸入商品編號或關鍵字</h2>
             <p class="text-stone-400 text-xs md:text-sm mt-1">輸入編號或中文名稱搜尋，選取或按 Enter 加入</p>
           </div>
-
           <div class="flex flex-col gap-3 relative">
             <div class="flex gap-2 w-full relative">
               <input
@@ -76,11 +75,12 @@
                 placeholder="例: A01 或 麂皮外套"
                 autocomplete="off"
               >
-              <button onclick="handleAddSku()" class="shrink-0 bg-[#8b7e74] text-white px-5 md:px-6 rounded-xl font-medium text-base md:text-lg hover:bg-[#7a6f65] active:scale-95 transition-all flex items-center justify-center shadow-sm whitespace-nowrap">
+              <button
+                onclick="handleAddSku()"
+                class="shrink-0 bg-[#8b7e74] text-white px-5 md:px-6 rounded-xl font-medium text-base md:text-lg hover:bg-[#7a6f65] active:scale-95 transition-all flex items-center justify-center shadow-sm whitespace-nowrap"
+              >
                 加入
               </button>
-
-              <!-- 中文/關鍵字即時建議下拉選單 -->
               <div
                 id="sku-suggestions"
                 class="hidden absolute left-0 right-0 top-full mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl z-40 max-h-64 overflow-y-auto custom-scroll divide-y divide-stone-100"
@@ -101,9 +101,7 @@
             <i class="ph ph-trash"></i> 清空
           </button>
         </div>
-
         <div class="flex-1 min-h-[250px] md:min-h-0 overflow-y-auto custom-scroll p-4 space-y-3 bg-stone-50/50" id="cart-container"></div>
-
         <div class="p-6 bg-white border-t border-stone-100 shrink-0 flex flex-col gap-4">
           <div>
             <p class="text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">結帳方式</p>
@@ -129,37 +127,15 @@
             </div>
           </div>
 
-          <!-- 折扣選項：僅限包包 / 服飾（不打折 / 95折 / 9折） -->
           <div class="bg-rose-50/50 border border-rose-100 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <i class="ph ph-tag text-rose-400 text-lg shrink-0"></i>
               <span class="text-sm font-medium text-stone-700">僅包包/服飾折扣</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 bg-white/80 p-1 rounded-xl border border-rose-100">
-              <button
-                type="button"
-                id="discount-btn-none"
-                onclick="setDiscountRate(1)"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-stone-800 text-white shadow-xs font-bold"
-              >
-                不打折
-              </button>
-              <button
-                type="button"
-                id="discount-btn-95"
-                onclick="setDiscountRate(0.95)"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50"
-              >
-                95 折
-              </button>
-              <button
-                type="button"
-                id="discount-btn-90"
-                onclick="setDiscountRate(0.9)"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50"
-              >
-                9 折
-              </button>
+              <button type="button" id="discount-btn-none" onclick="setDiscountRate(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-stone-800 text-white shadow-xs font-bold">不打折</button>
+              <button type="button" id="discount-btn-95" onclick="setDiscountRate(0.95)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50">95 折</button>
+              <button type="button" id="discount-btn-90" onclick="setDiscountRate(0.9)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50">9 折</button>
             </div>
           </div>
 
@@ -173,7 +149,6 @@
               </div>
             </div>
           </div>
-
           <p id="checkout-error" class="text-red-500 text-sm text-center hidden m-0">結帳失敗，請重試。</p>
           <button id="checkout-btn" onclick="processCheckout()" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-xl py-4 rounded-2xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 mt-1" disabled>
             <i class="ph ph-check-circle text-2xl"></i> 完成結帳
@@ -319,7 +294,6 @@
             <h2 class="text-xl font-bold text-stone-800">今日營收與明細</h2>
           </div>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
             <p class="text-stone-500 text-sm font-medium mb-1">總營業額 (TWD)</p>
@@ -334,7 +308,6 @@
             <p class="text-3xl font-bold text-stone-900" id="sales-total-items">0</p>
           </div>
         </div>
-
         <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-stone-200 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[700px]">
@@ -394,14 +367,50 @@
 
   <script>
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxR4UI2CoI6OicuCiDqX40JUdBb7mOz1rwHrnHzaTWL5ErsOQE9xIEVCojPP9mP146kYA/exec';
-    let inventory = JSON.parse(localStorage.getItem('adorable_inventory')) || [];
-    let salesHistory = JSON.parse(localStorage.getItem('adorable_sales')) || [];
-    let cart = [];
 
-    // 1 = 不打折, 0.95 = 95折, 0.9 = 9折（僅限類別為「服飾」或「包包」）
+    function normalizeSku(sku) {
+      return String(sku || '').trim().toUpperCase();
+    }
+
+    function dedupeInventory(list) {
+      const map = new Map();
+      (list || []).forEach(item => {
+        if (!item) return;
+        const key = normalizeSku(item.sku);
+        if (!key) return;
+        map.set(key, {
+          ...item,
+          sku: key,
+          category: item.category || '服飾',
+          name: item.name || '',
+          krwPrice: Number(item.krwPrice) || 0,
+          origPrice: Number(item.origPrice) || 0,
+          price: Number(item.price) || 0,
+          quantity: Math.max(0, Number(item.quantity) || 0)
+        });
+      });
+      return Array.from(map.values());
+    }
+
+    function dedupeSales(list) {
+      const map = new Map();
+      (list || []).forEach(order => {
+        if (!order) return;
+        const key = order.orderId || `${order.timestampMs || ''}_${order.timestamp || ''}`;
+        if (!key) return;
+        map.set(key, order);
+      });
+      return Array.from(map.values()).sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+    }
+
+    let inventory = dedupeInventory(JSON.parse(localStorage.getItem('adorable_inventory')) || []);
+    let salesHistory = dedupeSales(JSON.parse(localStorage.getItem('adorable_sales')) || []);
+    let cart = [];
     let discountRate = 1;
     let currentInventoryCategory = '全部';
     let activeSuggestionIndex = -1;
+    let isSyncing = false;
+    let updateDebounceTimer = null;
 
     function isEligibleForDiscount(category) {
       return category === '服飾' || category === '包包';
@@ -423,22 +432,23 @@
         noneActive: 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-stone-800 text-white shadow-xs font-bold',
         inactive: 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50'
       };
-
       const btnNone = document.getElementById('discount-btn-none');
       const btn95 = document.getElementById('discount-btn-95');
       const btn90 = document.getElementById('discount-btn-90');
-
       if (btnNone) btnNone.className = rate === 1 ? styles.noneActive : styles.inactive;
       if (btn95) btn95.className = rate === 0.95 ? styles.active : styles.inactive;
       if (btn90) btn90.className = rate === 0.9 ? styles.active : styles.inactive;
-
       renderCart();
     }
 
     function saveFocusState() {
       const activeEl = document.activeElement;
       if (!activeEl || activeEl.tagName === 'BODY') return null;
-      return { id: activeEl.id, selectionStart: activeEl.selectionStart, selectionEnd: activeEl.selectionEnd };
+      return {
+        id: activeEl.id,
+        selectionStart: activeEl.selectionStart,
+        selectionEnd: activeEl.selectionEnd
+      };
     }
 
     function restoreFocusState(state) {
@@ -452,39 +462,82 @@
       }
     }
 
-    async function syncFromCloud() {
+    function isUserEditingField() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    async function fetchCloudSnapshot() {
+      const res = await fetch(`${scriptURL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (data.status === 'success') {
+        return {
+          inventory: Array.isArray(data.inventory) ? dedupeInventory(data.inventory) : null,
+          sales: Array.isArray(data.sales) ? dedupeSales(data.sales) : null
+        };
+      }
+      return null;
+    }
+
+    async function syncFromCloud(showFeedback = true) {
+      if (isSyncing) return;
+      isSyncing = true;
       const btn = document.getElementById('sync-btn');
-      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i><span>同步中...</span>'; }
+      if (btn && showFeedback) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i><span>同步中...</span>';
+      }
       try {
-        const res = await fetch(scriptURL, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        if (data.status === 'success') {
-          if (data.inventory && data.inventory.length > 0) inventory = data.inventory;
-          if (data.sales && data.sales.length > 0) salesHistory = data.sales;
+        const snapshot = await fetchCloudSnapshot();
+        if (snapshot) {
+          if (snapshot.inventory && snapshot.inventory.length > 0) {
+            inventory = snapshot.inventory;
+          } else if (inventory.length > 0) {
+            await syncToCloudInventory(false);
+          }
+
+          if (snapshot.sales && snapshot.sales.length > 0) {
+            salesHistory = dedupeSales([...snapshot.sales, ...salesHistory]);
+          }
+
           saveToLocal();
-          renderInventory();
+          if (!isUserEditingField()) {
+            renderInventory();
+          }
           renderOverview();
           renderSales();
-          if (btn) btn.innerHTML = '<i class="ph ph-check text-lg text-emerald-600"></i><span>已同步</span>';
+
+          if (btn && showFeedback) {
+            btn.innerHTML = '<i class="ph ph-check text-lg text-emerald-600"></i><span>已同步</span>';
+          }
         }
       } catch (e) {
         console.warn('Sync failed:', e);
-        if (btn) btn.innerHTML = '<i class="ph ph-warning text-lg text-amber-500"></i><span>單機模式</span>';
-      }
-      if (btn) {
-        btn.disabled = false;
-        setTimeout(() => {
-          if (btn.innerHTML.includes('已同步') || btn.innerHTML.includes('單機模式')) {
-            btn.innerHTML = '<i class="ph ph-arrows-clockwise text-lg"></i><span>同步</span>';
-          }
-        }, 3000);
+        if (btn && showFeedback) {
+          btn.innerHTML = '<i class="ph ph-warning text-lg text-amber-500"></i><span>單機模式</span>';
+        }
+      } finally {
+        isSyncing = false;
+        if (btn && showFeedback) {
+          btn.disabled = false;
+          setTimeout(() => {
+            if (btn.innerHTML.includes('已同步') || btn.innerHTML.includes('單機模式')) {
+              btn.innerHTML = '<i class="ph ph-arrows-clockwise text-lg"></i><span>同步</span>';
+            }
+          }, 3000);
+        }
       }
     }
 
-    let updateDebounceTimer = null;
-    async function syncToCloudInventory() {
+    async function syncToCloudInventory(showFeedback = true) {
+      inventory = dedupeInventory(inventory);
+      saveToLocal();
       const btn = document.getElementById('sync-btn');
-      if (btn) btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i><span>儲存中...</span>';
+      if (btn && showFeedback) {
+        btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i><span>儲存中...</span>';
+      }
       try {
         await fetch(scriptURL, {
           method: 'POST',
@@ -492,19 +545,27 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'update_inventory', data: inventory })
         });
-        if (btn) btn.innerHTML = '<i class="ph ph-cloud-check text-lg text-emerald-600"></i><span>雲端已更新</span>';
+        if (btn && showFeedback) {
+          btn.innerHTML = '<i class="ph ph-cloud-check text-lg text-emerald-600"></i><span>雲端已更新</span>';
+        }
       } catch (e) {
         console.warn('Background sync failed:', e);
-        if (btn) btn.innerHTML = '<i class="ph ph-warning text-lg text-amber-500"></i><span>未同步</span>';
-      }
-      setTimeout(() => {
-        if (btn && (btn.innerHTML.includes('更新') || btn.innerHTML.includes('未同步'))) {
-          btn.innerHTML = '<i class="ph ph-arrows-clockwise text-lg"></i><span>同步</span>';
+        if (btn && showFeedback) {
+          btn.innerHTML = '<i class="ph ph-warning text-lg text-amber-500"></i><span>未同步</span>';
         }
-      }, 3000);
+      }
+      if (showFeedback) {
+        setTimeout(() => {
+          if (btn && (btn.innerHTML.includes('更新') || btn.innerHTML.includes('未同步'))) {
+            btn.innerHTML = '<i class="ph ph-arrows-clockwise text-lg"></i><span>同步</span>';
+          }
+        }, 3000);
+      }
     }
 
     function saveToLocal() {
+      inventory = dedupeInventory(inventory);
+      salesHistory = dedupeSales(salesHistory);
       localStorage.setItem('adorable_inventory', JSON.stringify(inventory));
       localStorage.setItem('adorable_sales', JSON.stringify(salesHistory));
     }
@@ -526,6 +587,7 @@
     const invCount = document.getElementById('inv-count');
 
     function init() {
+      saveToLocal();
       updateTime();
       setInterval(updateTime, 60000);
       renderInventory();
@@ -536,15 +598,12 @@
         activeSuggestionIndex = -1;
         renderSkuSuggestions();
       });
-
       skuInput.addEventListener('focus', () => {
         renderSkuSuggestions();
       });
-
       skuInput.addEventListener('keydown', function (e) {
         const items = skuSuggestionsEl.querySelectorAll('[data-sku]');
         const isDropdownVisible = !skuSuggestionsEl.classList.contains('hidden') && items.length > 0;
-
         if (e.key === 'ArrowDown' && isDropdownVisible) {
           e.preventDefault();
           activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
@@ -571,8 +630,20 @@
         }
       });
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isUserEditingField()) {
+          syncFromCloud(false);
+        }
+      });
+
+      setInterval(() => {
+        if (!document.hidden && !isUserEditingField()) {
+          syncFromCloud(false);
+        }
+      }, 15000);
+
       skuInput.focus();
-      syncFromCloud();
+      syncFromCloud(true);
     }
 
     function getMatchingProducts(query) {
@@ -594,7 +665,6 @@
         hideSkuSuggestions();
         return;
       }
-
       skuSuggestionsEl.innerHTML = matches.map((item, idx) => {
         const outOfStock = item.quantity <= 0;
         return `
@@ -620,7 +690,6 @@
           </button>
         `;
       }).join('');
-
       skuSuggestionsEl.classList.remove('hidden');
     }
 
@@ -678,6 +747,10 @@
           tabs[key].className = inactiveClass;
         }
       }
+
+      if (!isUserEditingField()) {
+        syncFromCloud(false);
+      }
       if (tab === 'checkout') setTimeout(() => skuInput.focus(), 300);
       if (tab === 'inventory' && !document.getElementById('inv-sku').value) autoGenerateSKU();
     }
@@ -701,8 +774,8 @@
       skuInputEl.value = `${prefix}${(maxNum + 1).toString().padStart(2, '0')}`;
     }
 
-    function saveInventoryItem() {
-      const sku = document.getElementById('inv-sku').value.trim().toUpperCase();
+    async function saveInventoryItem() {
+      const sku = normalizeSku(document.getElementById('inv-sku').value);
       const category = document.getElementById('inv-category').value;
       const name = document.getElementById('inv-name').value.trim();
       const krwPrice = parseInt(document.getElementById('inv-krw-price').value) || 0;
@@ -711,16 +784,26 @@
       const quantity = parseInt(document.getElementById('inv-qty').value) || 0;
       if (!sku || !name || price < 0 || quantity < 0) return;
 
-      const existingIndex = inventory.findIndex(item => item.sku === sku);
+      try {
+        const snapshot = await fetchCloudSnapshot();
+        if (snapshot && snapshot.inventory && snapshot.inventory.length > 0) {
+          inventory = snapshot.inventory;
+        }
+      } catch (e) {}
+
+      const existingIndex = inventory.findIndex(item => normalizeSku(item.sku) === sku);
+      const nextItem = { sku, category, name, krwPrice, origPrice, price, quantity };
       if (existingIndex > -1) {
-        inventory[existingIndex] = { sku, category, name, krwPrice, origPrice, price, quantity };
+        inventory[existingIndex] = nextItem;
       } else {
-        inventory.push({ sku, category, name, krwPrice, origPrice, price, quantity });
+        inventory.push(nextItem);
       }
+
       saveToLocal();
       renderInventory();
       renderOverview();
-      syncToCloudInventory();
+      await syncToCloudInventory(true);
+
       document.getElementById('inventory-form').reset();
       document.getElementById('inv-category').value = category;
       autoGenerateSKU();
@@ -729,16 +812,20 @@
       const origText = btn.innerHTML;
       btn.innerHTML = '<i class="ph ph-check text-xl"></i>';
       btn.classList.replace('bg-[#8b7e74]', 'bg-emerald-600');
-      setTimeout(() => { btn.innerHTML = origText; btn.classList.replace('bg-emerald-600', 'bg-[#8b7e74]'); }, 1000);
+      setTimeout(() => {
+        btn.innerHTML = origText;
+        btn.classList.replace('bg-emerald-600', 'bg-[#8b7e74]');
+      }, 1000);
     }
 
-    function deleteInventoryItem(sku) {
-      if (!confirm(`確定要刪除商品編號 ${sku} 嗎？`)) return;
-      inventory = inventory.filter(item => item.sku !== sku);
+    async function deleteInventoryItem(sku) {
+      const cleanSku = normalizeSku(sku);
+      if (!confirm(`確定要刪除商品編號 ${cleanSku} 嗎？`)) return;
+      inventory = inventory.filter(item => normalizeSku(item.sku) !== cleanSku);
       saveToLocal();
       renderInventory();
       renderOverview();
-      syncToCloudInventory();
+      await syncToCloudInventory(true);
     }
 
     function setInventoryCategoryFilter(category) {
@@ -755,8 +842,10 @@
     }
 
     function handleInlineUpdate(sku, field, value) {
-      const item = inventory.find(i => i.sku === sku);
+      const cleanSku = normalizeSku(sku);
+      const item = inventory.find(i => normalizeSku(i.sku) === cleanSku);
       if (!item) return;
+
       if (field === 'name') {
         item.name = value;
       } else if (field === 'price') {
@@ -765,11 +854,11 @@
         item.krwPrice = Math.max(0, parseInt(value) || 0);
         if (value && item.krwPrice > 0) {
           item.origPrice = Math.round((item.krwPrice / 38) + 30);
-          const origPriceInput = document.getElementById(`origPrice_${sku}`);
+          const origPriceInput = document.getElementById(`origPrice_${cleanSku}`);
           if (origPriceInput) origPriceInput.value = item.origPrice;
         } else {
           item.origPrice = 0;
-          const origPriceInput = document.getElementById(`origPrice_${sku}`);
+          const origPriceInput = document.getElementById(`origPrice_${cleanSku}`);
           if (origPriceInput) origPriceInput.value = '';
         }
       } else if (field === 'origPrice') {
@@ -777,19 +866,24 @@
       } else if (field === 'quantity') {
         item.quantity = Math.max(0, parseInt(value) || 0);
       }
+
       saveToLocal();
       renderOverview();
       clearTimeout(updateDebounceTimer);
-      updateDebounceTimer = setTimeout(() => { syncToCloudInventory(); }, 1000);
+      updateDebounceTimer = setTimeout(() => {
+        syncToCloudInventory(true);
+      }, 1000);
     }
 
     function renderInventory() {
       const focusState = saveFocusState();
+      const cleanList = dedupeInventory(inventory);
+      inventory = cleanList;
       const filteredInventory = currentInventoryCategory === '全部'
-        ? inventory
-        : inventory.filter(item => item.category === currentInventoryCategory);
-      invCount.innerText = `共 ${filteredInventory.length} 件`;
+        ? cleanList
+        : cleanList.filter(item => item.category === currentInventoryCategory);
 
+      invCount.innerText = `共 ${filteredInventory.length} 件`;
       if (filteredInventory.length === 0) {
         inventoryList.innerHTML = `
           <tr>
@@ -839,7 +933,8 @@
     function renderOverview() {
       const overviewList = document.getElementById('overview-list');
       if (!overviewList) return;
-      if (inventory.length === 0) {
+      const cleanList = dedupeInventory(inventory);
+      if (cleanList.length === 0) {
         overviewList.innerHTML = `
           <tr>
             <td colspan="7" class="p-12 text-center text-stone-400 bg-white">
@@ -848,7 +943,7 @@
           </tr>`;
         return;
       }
-      const sortedInventory = [...inventory].sort((a, b) => a.sku.localeCompare(b.sku));
+      const sortedInventory = [...cleanList].sort((a, b) => a.sku.localeCompare(b.sku));
       overviewList.innerHTML = sortedInventory.map(item => `
         <tr class="hover:bg-stone-50/80 transition-colors bg-white group">
           <td class="p-4 text-stone-800 font-semibold text-sm">
@@ -873,10 +968,8 @@
     function handleAddSku() {
       const raw = skuInput.value.trim();
       if (!raw) return;
-      const upper = raw.toUpperCase();
-
-      let product = inventory.find(item => item.sku.toUpperCase() === upper);
-
+      const upper = normalizeSku(raw);
+      let product = inventory.find(item => normalizeSku(item.sku) === upper);
       if (!product) {
         const lower = raw.toLowerCase();
         const exactNameMatches = inventory.filter(item => item.name && item.name.toLowerCase() === lower);
@@ -891,7 +984,7 @@
       }
 
       if (product) {
-        const cartItem = cart.find(item => item.sku === product.sku);
+        const cartItem = cart.find(item => normalizeSku(item.sku) === normalizeSku(product.sku));
         const currentCartQty = cartItem ? cartItem.quantity : 0;
         if (currentCartQty < product.quantity) {
           skuError.classList.add('opacity-0');
@@ -915,19 +1008,21 @@
     }
 
     function addToCart(product) {
-      const existingItem = cart.find(item => item.sku === product.sku);
+      const cleanSku = normalizeSku(product.sku);
+      const existingItem = cart.find(item => normalizeSku(item.sku) === cleanSku);
       if (existingItem) {
         existingItem.quantity += 1;
       } else {
-        cart.push({ sku: product.sku, category: product.category, name: product.name, price: product.price, quantity: 1 });
+        cart.push({ sku: cleanSku, category: product.category, name: product.name, price: product.price, quantity: 1 });
       }
       renderCart();
       setTimeout(() => { cartContainer.scrollTop = cartContainer.scrollHeight; }, 50);
     }
 
     function updateQuantity(sku, delta) {
-      const itemIndex = cart.findIndex(item => item.sku === sku);
-      const product = inventory.find(item => item.sku === sku);
+      const cleanSku = normalizeSku(sku);
+      const itemIndex = cart.findIndex(item => normalizeSku(item.sku) === cleanSku);
+      const product = inventory.find(item => normalizeSku(item.sku) === cleanSku);
       if (itemIndex > -1 && product) {
         const newQty = cart[itemIndex].quantity + delta;
         if (newQty > product.quantity) {
@@ -942,7 +1037,8 @@
     }
 
     function removeFromCart(sku) {
-      cart = cart.filter(item => item.sku !== sku);
+      const cleanSku = normalizeSku(sku);
+      cart = cart.filter(item => normalizeSku(item.sku) !== cleanSku);
       renderCart();
       skuInput.focus();
     }
@@ -973,16 +1069,13 @@
       checkoutBtn.disabled = false;
       let originalTotal = 0;
       let finalTotal = 0;
-
       cartContainer.innerHTML = cart.map(item => {
         const itemTotal = item.price * item.quantity;
         originalTotal += itemTotal;
         const meta = getDiscountMeta(item.category);
         const itemFinalTotal = meta.discounted ? Math.round(itemTotal * discountRate) : itemTotal;
         finalTotal += itemFinalTotal;
-        const discountTag = meta.discounted
-          ? `<span class="text-[10px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded ml-1 font-bold">${meta.label}</span>`
-          : '';
+        const discountTag = meta.discounted ? `<span class="text-[10px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded ml-1 font-bold">${meta.label}</span>` : '';
 
         return `
           <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] relative group">
@@ -1025,12 +1118,12 @@
       }
     }
 
-    function processCheckout() {
+    async function processCheckout() {
       if (cart.length === 0) return;
+
       let originalTotal = 0;
       let finalTotal = 0;
       let hasDiscountedItem = false;
-
       cart.forEach(item => {
         const itemTotal = item.price * item.quantity;
         originalTotal += itemTotal;
@@ -1042,12 +1135,10 @@
         }
       });
 
-      const discountLabel = hasDiscountedItem
-        ? (discountRate === 0.95 ? '95 折' : '9 折')
-        : '';
-
+      const discountLabel = hasDiscountedItem ? (discountRate === 0.95 ? '95 折' : '9 折') : '';
       const paymentMethodInput = document.querySelector('input[name="payment"]:checked');
       const paymentMethod = paymentMethodInput ? paymentMethodInput.value : '現金';
+
       checkoutError.classList.add('hidden');
       const originalBtnHTML = checkoutBtn.innerHTML;
       checkoutBtn.disabled = true;
@@ -1066,23 +1157,35 @@
         discountLabel,
         originalTotal,
         finalTotal,
-        items: cart.map(i => ({ sku: i.sku, category: i.category || '未分類', name: i.name, qty: i.quantity, price: i.price }))
+        items: cart.map(i => ({ sku: normalizeSku(i.sku), category: i.category || '未分類', name: i.name, qty: i.quantity, price: i.price }))
       };
 
       try {
+        try {
+          const snapshot = await fetchCloudSnapshot();
+          if (snapshot && snapshot.inventory && snapshot.inventory.length > 0) {
+            inventory = snapshot.inventory;
+          }
+          if (snapshot && snapshot.sales && snapshot.sales.length > 0) {
+            salesHistory = dedupeSales([...snapshot.sales, ...salesHistory]);
+          }
+        } catch (e) {}
+
         cart.forEach(cartItem => {
-          const invIndex = inventory.findIndex(i => i.sku === cartItem.sku);
+          const cleanSku = normalizeSku(cartItem.sku);
+          const invIndex = inventory.findIndex(i => normalizeSku(i.sku) === cleanSku);
           if (invIndex > -1) {
             inventory[invIndex].quantity = Math.max(0, inventory[invIndex].quantity - cartItem.quantity);
           }
         });
+
         salesHistory.unshift(orderData);
         saveToLocal();
         renderInventory();
         renderOverview();
         renderSales();
 
-        fetch(scriptURL, {
+        await fetch(scriptURL, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1138,28 +1241,32 @@
       }, 300);
     }
 
-    function executeDeleteSale() {
+    async function executeDeleteSale() {
       if (!orderToDelete) return;
-      const order = salesHistory.find(o => o.orderId === orderToDelete);
+      const targetOrderId = orderToDelete;
+      const order = salesHistory.find(o => o.orderId === targetOrderId);
       if (order && order.items) {
         order.items.forEach(item => {
-          const invIndex = inventory.findIndex(i => i.sku === item.sku);
+          const cleanSku = normalizeSku(item.sku);
+          const invIndex = inventory.findIndex(i => normalizeSku(i.sku) === cleanSku);
           if (invIndex > -1) inventory[invIndex].quantity += item.qty;
         });
-        syncToCloudInventory();
       }
-      salesHistory = salesHistory.filter(o => o.orderId !== orderToDelete);
+      salesHistory = salesHistory.filter(o => o.orderId !== targetOrderId);
       saveToLocal();
       renderInventory();
       renderOverview();
       renderSales();
       closeDeleteModal();
-      fetch(scriptURL, {
+
+      await fetch(scriptURL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'delete_sale', orderId: orderToDelete })
+        body: JSON.stringify({ action: 'delete_sale', orderId: targetOrderId })
       }).catch(e => console.warn('雲端刪除失敗', e));
+
+      await syncToCloudInventory(true);
     }
 
     function renderSales() {
@@ -1186,12 +1293,12 @@
       }
 
       salesList.innerHTML = salesHistory.map(order => {
-        totalRevenue += order.finalTotal;
+        totalRevenue += Number(order.finalTotal) || 0;
         let itemsHtml = '';
         if (Array.isArray(order.items)) {
           itemsHtml = order.items.map(item => {
-            totalItems += item.qty;
-            const itemTotal = item.price * item.qty;
+            totalItems += Number(item.qty) || 0;
+            const itemTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
             return `
               <div class="text-sm text-stone-700 mb-1 flex justify-between items-center gap-4">
                 <div>
@@ -1205,10 +1312,7 @@
           itemsHtml = order.itemsDetailStr.split('\n').map(line => `<div class="text-sm text-stone-700 mb-1">${line}</div>`).join('');
         }
 
-        const discountText = order.discountApplied
-          ? (order.discountLabel || (order.discountRate === 0.9 ? '9 折' : '95 折'))
-          : '';
-
+        const discountText = order.discountApplied ? (order.discountLabel || (order.discountRate === 0.9 ? '9 折' : '95 折')) : '';
         const paymentBadgeColor = order.paymentMethod === 'LINE Pay'
           ? 'bg-[#06C755]/10 text-[#06C755] border-[#06C755]/20'
           : order.paymentMethod === '轉帳'
@@ -1218,7 +1322,7 @@
         return `
           <tr class="hover:bg-stone-50/80 transition-colors bg-white">
             <td class="p-4 align-top">
-              <div class="text-sm font-medium text-stone-800 mb-1">${order.timestamp.split(' ')[1] || order.timestamp}</div>
+              <div class="text-sm font-medium text-stone-800 mb-1">${(order.timestamp || '').split(' ')[1] || order.timestamp || ''}</div>
               <div class="text-[10px] text-stone-400 tracking-wider">${order.orderId}</div>
             </td>
             <td class="p-4 align-top">
@@ -1229,7 +1333,7 @@
               ${order.discountApplied ? `<div class="text-xs text-rose-500 mt-1 font-medium"><i class="ph ph-tag"></i> 包包/服飾已套用 ${discountText}</div>` : ''}
             </td>
             <td class="p-4 align-top text-right">
-              <div class="text-lg font-bold text-stone-900">$${order.finalTotal.toLocaleString()}</div>
+              <div class="text-lg font-bold text-stone-900">$${(Number(order.finalTotal) || 0).toLocaleString()}</div>
             </td>
             <td class="p-4 align-top text-center">
               <button onclick="promptDeleteSale('${order.orderId}')" class="text-stone-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all active:scale-95">
