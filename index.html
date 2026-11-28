@@ -439,6 +439,7 @@
 
     let inventory = dedupeInventory(JSON.parse(localStorage.getItem('adorable_inventory')) || []);
     let salesHistory = dedupeSales(JSON.parse(localStorage.getItem('adorable_sales')) || []);
+    let pendingDirtySkus = new Set();
     let cart = [];
     let discountRate = 1;
     let currentInventoryCategory = '全部';
@@ -527,9 +528,25 @@
         const snapshot = await fetchCloudSnapshot();
         if (snapshot) {
           if (snapshot.inventory && snapshot.inventory.length > 0) {
-            inventory = snapshot.inventory;
+            const localDirtyMap = new Map();
+            pendingDirtySkus.forEach(sku => {
+              const found = inventory.find(x => normalizeSku(x.sku) === sku);
+              if (found) localDirtyMap.set(sku, found);
+            });
+
+            const mergedMap = new Map();
+            snapshot.inventory.forEach(item => {
+              const k = normalizeSku(item.sku);
+              if (!k) return;
+              mergedMap.set(k, localDirtyMap.has(k) ? localDirtyMap.get(k) : item);
+            });
+            localDirtyMap.forEach((item, k) => {
+              if (!mergedMap.has(k)) mergedMap.set(k, item);
+            });
+
+            inventory = Array.from(mergedMap.values());
           } else if (inventory.length > 0) {
-            await syncToCloudInventory(false);
+            await syncToCloudInventory(false, inventory);
           }
 
           if (snapshot.sales && snapshot.sales.length > 0) {
@@ -565,9 +582,23 @@
       }
     }
 
-    async function syncToCloudInventory(showFeedback = true) {
+    // 只送出這台電腦新增或修改過的項目，避免覆蓋另一台電腦的資料
+    async function syncToCloudInventory(showFeedback = true, specificItems = null) {
       inventory = dedupeInventory(inventory);
       saveToLocal();
+
+      let itemsToSend = [];
+      if (Array.isArray(specificItems)) {
+        itemsToSend = specificItems;
+      } else if (pendingDirtySkus.size > 0) {
+        itemsToSend = inventory.filter(item => pendingDirtySkus.has(normalizeSku(item.sku)));
+      } else {
+        itemsToSend = inventory;
+      }
+
+      if (itemsToSend.length === 0) return;
+
+      const sentSkus = itemsToSend.map(x => normalizeSku(x.sku));
       const btn = document.getElementById('sync-btn');
       if (btn && showFeedback) {
         btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i><span>儲存中...</span>';
@@ -577,8 +608,9 @@
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'update_inventory', data: inventory })
+          body: JSON.stringify({ action: 'update_inventory', data: itemsToSend })
         });
+        sentSkus.forEach(sku => pendingDirtySkus.delete(sku));
         if (btn && showFeedback) {
           btn.innerHTML = '<i class="ph ph-cloud-check text-lg text-emerald-600"></i><span>雲端已更新</span>';
         }
@@ -818,18 +850,19 @@
       const quantity = parseInt(document.getElementById('inv-qty').value) || 0;
       if (!sku || !name || price < 0 || quantity < 0) return;
 
-      const existingIndex = inventory.findIndex(item => normalizeSku(item.sku) === sku);
       const nextItem = { sku, category, name, krwPrice, origPrice, price, quantity };
+      const existingIndex = inventory.findIndex(item => normalizeSku(item.sku) === sku);
       if (existingIndex > -1) {
         inventory[existingIndex] = nextItem;
       } else {
         inventory.push(nextItem);
       }
 
+      pendingDirtySkus.add(sku);
       saveToLocal();
       renderInventory();
       renderOverview();
-      await syncToCloudInventory(true);
+      await syncToCloudInventory(true, [nextItem]);
 
       document.getElementById('inventory-form').reset();
       document.getElementById('inv-category').value = category;
@@ -849,10 +882,21 @@
       const cleanSku = normalizeSku(sku);
       if (!confirm(`確定要刪除商品編號 ${cleanSku} 嗎？`)) return;
       inventory = inventory.filter(item => normalizeSku(item.sku) !== cleanSku);
+      pendingDirtySkus.delete(cleanSku);
       saveToLocal();
       renderInventory();
       renderOverview();
-      await syncToCloudInventory(true);
+
+      try {
+        await fetch(scriptURL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_inventory', sku: cleanSku })
+        });
+      } catch (e) {
+        console.warn('雲端刪除商品失敗:', e);
+      }
     }
 
     function setInventoryCategoryFilter(category) {
@@ -894,11 +938,12 @@
         item.quantity = Math.max(0, parseInt(value) || 0);
       }
 
+      pendingDirtySkus.add(cleanSku);
       saveToLocal();
       renderOverview();
       clearTimeout(updateDebounceTimer);
       updateDebounceTimer = setTimeout(() => {
-        syncToCloudInventory(true);
+        syncToCloudInventory(true, [item]);
       }, 1000);
     }
 
@@ -1262,11 +1307,15 @@
       if (!orderToDelete) return;
       const targetOrderId = orderToDelete;
       const order = salesHistory.find(o => o.orderId === targetOrderId);
+      const restoredItems = [];
       if (order && order.items) {
         order.items.forEach(item => {
           const cleanSku = normalizeSku(item.sku);
           const invIndex = inventory.findIndex(i => normalizeSku(i.sku) === cleanSku);
-          if (invIndex > -1) inventory[invIndex].quantity += item.qty;
+          if (invIndex > -1) {
+            inventory[invIndex].quantity += item.qty;
+            restoredItems.push(inventory[invIndex]);
+          }
         });
       }
       salesHistory = salesHistory.filter(o => o.orderId !== targetOrderId);
@@ -1283,7 +1332,9 @@
         body: JSON.stringify({ action: 'delete_sale', orderId: targetOrderId })
       }).catch(e => console.warn('雲端刪除失敗', e));
 
-      await syncToCloudInventory(true);
+      if (restoredItems.length > 0) {
+        await syncToCloudInventory(true, restoredItems);
+      }
     }
 
     function renderSales() {
