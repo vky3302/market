@@ -372,21 +372,55 @@
       return String(sku || '').trim().toUpperCase();
     }
 
+    function compareSku(skuA, skuB) {
+      const a = normalizeSku(skuA);
+      const b = normalizeSku(skuB);
+      const matchA = a.match(/^([A-Z]+)(\d+)(.*)$/);
+      const matchB = b.match(/^([A-Z]+)(\d+)(.*)$/);
+
+      if (matchA && matchB) {
+        if (matchA[1] !== matchB[1]) {
+          return matchA[1].localeCompare(matchB[1]);
+        }
+        const numA = parseInt(matchA[2], 10);
+        const numB = parseInt(matchB[2], 10);
+        if (numA !== numB) {
+          return numA - numB;
+        }
+        return matchA[3].localeCompare(matchB[3]);
+      }
+
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    const previousInventoryMap = new Map(
+      (JSON.parse(localStorage.getItem('adorable_inventory')) || [])
+        .filter(x => x && x.sku)
+        .map(x => [normalizeSku(x.sku), x])
+    );
+
     function dedupeInventory(list) {
       const map = new Map();
       (list || []).forEach(item => {
         if (!item) return;
         const key = normalizeSku(item.sku);
         if (!key) return;
+        const prev = map.get(key) || previousInventoryMap.get(key) || {};
+        const incomingKrw = Number(item.krwPrice);
+        const resolvedKrw = (!Number.isNaN(incomingKrw) && incomingKrw > 0)
+          ? incomingKrw
+          : (Number(prev.krwPrice) || 0);
+
         map.set(key, {
+          ...prev,
           ...item,
           sku: key,
-          category: item.category || '服飾',
-          name: item.name || '',
-          krwPrice: Number(item.krwPrice) || 0,
-          origPrice: Number(item.origPrice) || 0,
-          price: Number(item.price) || 0,
-          quantity: Math.max(0, Number(item.quantity) || 0)
+          category: item.category || prev.category || '服飾',
+          name: item.name || prev.name || '',
+          krwPrice: resolvedKrw,
+          origPrice: Number(item.origPrice) || Number(prev.origPrice) || 0,
+          price: Number(item.price) || Number(prev.price) || 0,
+          quantity: item.quantity !== undefined ? Math.max(0, Number(item.quantity) || 0) : Math.max(0, Number(prev.quantity) || 0)
         });
       });
       return Array.from(map.values());
@@ -640,7 +674,7 @@
         if (!document.hidden && !isUserEditingField()) {
           syncFromCloud(false);
         }
-      }, 15000);
+      }, 30000);
 
       skuInput.focus();
       syncFromCloud(true);
@@ -655,7 +689,7 @@
           (item.name && item.name.toLowerCase().includes(trimmed)) ||
           (item.category && item.category.toLowerCase().includes(trimmed))
         )
-        .sort((a, b) => a.sku.localeCompare(b.sku))
+        .sort((a, b) => compareSku(a.sku, b.sku))
         .slice(0, 8);
     }
 
@@ -784,13 +818,6 @@
       const quantity = parseInt(document.getElementById('inv-qty').value) || 0;
       if (!sku || !name || price < 0 || quantity < 0) return;
 
-      try {
-        const snapshot = await fetchCloudSnapshot();
-        if (snapshot && snapshot.inventory && snapshot.inventory.length > 0) {
-          inventory = snapshot.inventory;
-        }
-      } catch (e) {}
-
       const existingIndex = inventory.findIndex(item => normalizeSku(item.sku) === sku);
       const nextItem = { sku, category, name, krwPrice, origPrice, price, quantity };
       if (existingIndex > -1) {
@@ -896,7 +923,7 @@
         return;
       }
 
-      const sortedInventory = [...filteredInventory].sort((a, b) => a.sku.localeCompare(b.sku));
+      const sortedInventory = [...filteredInventory].sort((a, b) => compareSku(a.sku, b.sku));
       inventoryList.innerHTML = sortedInventory.map(item => `
         <tr class="hover:bg-stone-50/50 transition-colors group">
           <td class="p-4 align-middle text-center md:text-left">
@@ -943,7 +970,7 @@
           </tr>`;
         return;
       }
-      const sortedInventory = [...cleanList].sort((a, b) => a.sku.localeCompare(b.sku));
+      const sortedInventory = [...cleanList].sort((a, b) => compareSku(a.sku, b.sku));
       overviewList.innerHTML = sortedInventory.map(item => `
         <tr class="hover:bg-stone-50/80 transition-colors bg-white group">
           <td class="p-4 text-stone-800 font-semibold text-sm">
@@ -1161,16 +1188,6 @@
       };
 
       try {
-        try {
-          const snapshot = await fetchCloudSnapshot();
-          if (snapshot && snapshot.inventory && snapshot.inventory.length > 0) {
-            inventory = snapshot.inventory;
-          }
-          if (snapshot && snapshot.sales && snapshot.sales.length > 0) {
-            salesHistory = dedupeSales([...snapshot.sales, ...salesHistory]);
-          }
-        } catch (e) {}
-
         cart.forEach(cartItem => {
           const cleanSku = normalizeSku(cartItem.sku);
           const invIndex = inventory.findIndex(i => normalizeSku(i.sku) === cleanSku);
