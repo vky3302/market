@@ -75,16 +75,10 @@
                 placeholder="例: A01 或 麂皮外套"
                 autocomplete="off"
               >
-              <button
-                onclick="handleAddSku()"
-                class="shrink-0 bg-[#8b7e74] text-white px-5 md:px-6 rounded-xl font-medium text-base md:text-lg hover:bg-[#7a6f65] active:scale-95 transition-all flex items-center justify-center shadow-sm whitespace-nowrap"
-              >
+              <button onclick="handleAddSku()" class="shrink-0 bg-[#8b7e74] text-white px-5 md:px-6 rounded-xl font-medium text-base md:text-lg hover:bg-[#7a6f65] active:scale-95 transition-all flex items-center justify-center shadow-sm whitespace-nowrap">
                 加入
               </button>
-              <div
-                id="sku-suggestions"
-                class="hidden absolute left-0 right-0 top-full mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl z-40 max-h-64 overflow-y-auto custom-scroll divide-y divide-stone-100"
-              ></div>
+              <div id="sku-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl z-40 max-h-64 overflow-y-auto custom-scroll divide-y divide-stone-100"></div>
             </div>
             <p id="sku-error" class="text-red-400 text-xs md:text-sm text-center h-5 transition-opacity opacity-0 font-medium">找不到此商品或庫存不足</p>
           </div>
@@ -101,8 +95,34 @@
             <i class="ph ph-trash"></i> 清空
           </button>
         </div>
+
         <div class="flex-1 min-h-[250px] md:min-h-0 overflow-y-auto custom-scroll p-4 space-y-3 bg-stone-50/50" id="cart-container"></div>
-        <div class="p-6 bg-white border-t border-stone-100 shrink-0 flex flex-col gap-4">
+
+        <div class="p-5 md:p-6 bg-white border-t border-stone-100 shrink-0 flex flex-col gap-3.5">
+          <!-- 折扣後總金額滿額贈提示 -->
+          <div id="promo-hint-banner" class="bg-amber-50/80 border border-amber-200/80 text-stone-700 text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+            <i class="ph ph-gift text-amber-600 text-base shrink-0"></i>
+            <span>折扣後滿 <strong>$3,000</strong> 送帆布袋｜滿 <strong>$6,000</strong> 贈後背包</span>
+          </div>
+
+          <!-- 有購買商品時顯示的加價購快捷按鈕 -->
+          <div id="addon-section" class="hidden bg-stone-50 border border-stone-200 p-3 rounded-xl flex flex-col gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-600">
+              <i class="ph ph-sparkle text-[#8b7e74]"></i>
+              <span>加價購專區</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="addAddonToCart('canvas')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
+                <span>帆布袋</span>
+                <span class="text-[#8b7e74]">$390</span>
+              </button>
+              <button type="button" onclick="addAddonToCart('backpack')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
+                <span>後背包</span>
+                <span class="text-[#8b7e74]">$888</span>
+              </button>
+            </div>
+          </div>
+
           <div>
             <p class="text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">結帳方式</p>
             <div class="flex gap-2">
@@ -139,7 +159,7 @@
             </div>
           </div>
 
-          <div class="flex justify-between items-end px-1 mt-2">
+          <div class="flex justify-between items-end px-1 mt-1">
             <span class="text-stone-500 font-medium mb-1">總計金額</span>
             <div class="text-right flex flex-col items-end gap-1">
               <span id="cart-original-total" class="text-sm text-stone-400 font-medium line-through hidden">0</span>
@@ -149,6 +169,7 @@
               </div>
             </div>
           </div>
+
           <p id="checkout-error" class="text-red-500 text-sm text-center hidden m-0">結帳失敗，請重試。</p>
           <button id="checkout-btn" onclick="processCheckout()" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-xl py-4 rounded-2xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 mt-1" disabled>
             <i class="ph ph-check-circle text-2xl"></i> 完成結帳
@@ -377,19 +398,13 @@
       const b = normalizeSku(skuB);
       const matchA = a.match(/^([A-Z]+)(\d+)(.*)$/);
       const matchB = b.match(/^([A-Z]+)(\d+)(.*)$/);
-
       if (matchA && matchB) {
-        if (matchA[1] !== matchB[1]) {
-          return matchA[1].localeCompare(matchB[1]);
-        }
+        if (matchA[1] !== matchB[1]) return matchA[1].localeCompare(matchB[1]);
         const numA = parseInt(matchA[2], 10);
         const numB = parseInt(matchB[2], 10);
-        if (numA !== numB) {
-          return numA - numB;
-        }
+        if (numA !== numB) return numA - numB;
         return matchA[3].localeCompare(matchB[3]);
       }
-
       return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
     }
 
@@ -407,10 +422,7 @@
         if (!key) return;
         const prev = map.get(key) || previousInventoryMap.get(key) || {};
         const incomingKrw = Number(item.krwPrice);
-        const resolvedKrw = (!Number.isNaN(incomingKrw) && incomingKrw > 0)
-          ? incomingKrw
-          : (Number(prev.krwPrice) || 0);
-
+        const resolvedKrw = (!Number.isNaN(incomingKrw) && incomingKrw > 0) ? incomingKrw : (Number(prev.krwPrice) || 0);
         map.set(key, {
           ...prev,
           ...item,
@@ -420,7 +432,9 @@
           krwPrice: resolvedKrw,
           origPrice: Number(item.origPrice) || Number(prev.origPrice) || 0,
           price: Number(item.price) || Number(prev.price) || 0,
-          quantity: item.quantity !== undefined ? Math.max(0, Number(item.quantity) || 0) : Math.max(0, Number(prev.quantity) || 0)
+          quantity: item.quantity !== undefined
+            ? Math.max(0, Number(item.quantity) || 0)
+            : Math.max(0, Number(prev.quantity) || 0)
         });
       });
       return Array.from(map.values());
@@ -458,6 +472,38 @@
         return { discounted: true, label, text };
       }
       return { discounted: false, label: '', text: '' };
+    }
+
+    function getEffectiveUnitPrice(item) {
+      if (typeof item.customUnitPrice === 'number' && !Number.isNaN(item.customUnitPrice)) {
+        return Math.max(0, item.customUnitPrice);
+      }
+      const basePrice = Number(item.price) || 0;
+      const meta = getDiscountMeta(item.category);
+      if (!item.isAddon && meta.discounted) {
+        return Math.round(basePrice * discountRate);
+      }
+      return basePrice;
+    }
+
+    function computeCartTotals() {
+      let originalTotal = 0;
+      let finalTotal = 0;
+      let hasDiscountedItem = false;
+
+      cart.forEach(item => {
+        const qty = Number(item.quantity) || 0;
+        const basePrice = Number(item.price) || 0;
+        const meta = getDiscountMeta(item.category);
+        const isDiscounted = !item.isAddon && item.customUnitPrice === undefined && meta.discounted;
+        if (isDiscounted) hasDiscountedItem = true;
+
+        const effectiveUnit = getEffectiveUnitPrice(item);
+        originalTotal += basePrice * qty;
+        finalTotal += effectiveUnit * qty;
+      });
+
+      return { originalTotal, finalTotal, hasDiscountedItem };
     }
 
     function setDiscountRate(rate) {
@@ -533,7 +579,6 @@
               const found = inventory.find(x => normalizeSku(x.sku) === sku);
               if (found) localDirtyMap.set(sku, found);
             });
-
             const mergedMap = new Map();
             snapshot.inventory.forEach(item => {
               const k = normalizeSku(item.sku);
@@ -543,23 +588,17 @@
             localDirtyMap.forEach((item, k) => {
               if (!mergedMap.has(k)) mergedMap.set(k, item);
             });
-
             inventory = Array.from(mergedMap.values());
           } else if (inventory.length > 0) {
             await syncToCloudInventory(false, inventory);
           }
-
           if (snapshot.sales && snapshot.sales.length > 0) {
             salesHistory = dedupeSales([...snapshot.sales, ...salesHistory]);
           }
-
           saveToLocal();
-          if (!isUserEditingField()) {
-            renderInventory();
-          }
+          if (!isUserEditingField()) renderInventory();
           renderOverview();
           renderSales();
-
           if (btn && showFeedback) {
             btn.innerHTML = '<i class="ph ph-check text-lg text-emerald-600"></i><span>已同步</span>';
           }
@@ -582,11 +621,9 @@
       }
     }
 
-    // 只送出這台電腦新增或修改過的項目，避免覆蓋另一台電腦的資料
     async function syncToCloudInventory(showFeedback = true, specificItems = null) {
       inventory = dedupeInventory(inventory);
       saveToLocal();
-
       let itemsToSend = [];
       if (Array.isArray(specificItems)) {
         itemsToSend = specificItems;
@@ -595,9 +632,7 @@
       } else {
         itemsToSend = inventory;
       }
-
       if (itemsToSend.length === 0) return;
-
       const sentSkus = itemsToSend.map(x => normalizeSku(x.sku));
       const btn = document.getElementById('sync-btn');
       if (btn && showFeedback) {
@@ -646,6 +681,7 @@
     const modalPayment = document.getElementById('modal-payment');
     const checkoutError = document.getElementById('checkout-error');
     let orderToDelete = null;
+
     const skuInput = document.getElementById('sku-input');
     const skuSuggestionsEl = document.getElementById('sku-suggestions');
     const skuError = document.getElementById('sku-error');
@@ -659,6 +695,7 @@
       renderInventory();
       renderOverview();
       renderSales();
+      renderCart();
 
       skuInput.addEventListener('input', () => {
         activeSuggestionIndex = -1;
@@ -734,12 +771,7 @@
       skuSuggestionsEl.innerHTML = matches.map((item, idx) => {
         const outOfStock = item.quantity <= 0;
         return `
-          <button
-            type="button"
-            data-sku="${item.sku}"
-            onmousedown="event.preventDefault(); selectSuggestionSku('${item.sku}')"
-            class="w-full px-4 py-3 text-left hover:bg-stone-50 transition-colors flex items-center justify-between gap-3 ${idx === activeSuggestionIndex ? 'bg-stone-100' : ''}"
-          >
+          <button type="button" data-sku="${item.sku}" onmousedown="event.preventDefault(); selectSuggestionSku('${item.sku}')" class="w-full px-4 py-3 text-left hover:bg-stone-50 transition-colors flex items-center justify-between gap-3 ${idx === activeSuggestionIndex ? 'bg-stone-100' : ''}">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 mb-0.5">
                 <span class="text-[11px] font-bold bg-stone-100 text-stone-600 px-2 py-0.5 rounded border border-stone-200">${item.sku}</span>
@@ -753,8 +785,7 @@
                 ${outOfStock ? '無庫存' : `庫存 ${item.quantity}`}
               </div>
             </div>
-          </button>
-        `;
+          </button>`;
       }).join('');
       skuSuggestionsEl.classList.remove('hidden');
     }
@@ -813,10 +844,7 @@
           tabs[key].className = inactiveClass;
         }
       }
-
-      if (!isUserEditingField()) {
-        syncFromCloud(false);
-      }
+      if (!isUserEditingField()) syncFromCloud(false);
       if (tab === 'checkout') setTimeout(() => skuInput.focus(), 300);
       if (tab === 'inventory' && !document.getElementById('inv-sku').value) autoGenerateSKU();
     }
@@ -857,7 +885,6 @@
       } else {
         inventory.push(nextItem);
       }
-
       pendingDirtySkus.add(sku);
       saveToLocal();
       renderInventory();
@@ -868,6 +895,7 @@
       document.getElementById('inv-category').value = category;
       autoGenerateSKU();
       document.getElementById('inv-name').focus();
+
       const btn = document.querySelector('#inventory-form button');
       const origText = btn.innerHTML;
       btn.innerHTML = '<i class="ph ph-check text-xl"></i>';
@@ -886,7 +914,6 @@
       saveToLocal();
       renderInventory();
       renderOverview();
-
       try {
         await fetch(scriptURL, {
           method: 'POST',
@@ -956,6 +983,7 @@
         : cleanList.filter(item => item.category === currentInventoryCategory);
 
       invCount.innerText = `共 ${filteredInventory.length} 件`;
+
       if (filteredInventory.length === 0) {
         inventoryList.innerHTML = `
           <tr>
@@ -997,8 +1025,7 @@
               <i class="ph ph-trash text-lg"></i>
             </button>
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
       restoreFocusState(focusState);
     }
 
@@ -1033,8 +1060,7 @@
               ${item.quantity}
             </span>
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
     }
 
     function handleAddSku() {
@@ -1049,15 +1075,15 @@
           product = exactNameMatches[0];
         } else {
           const partialMatches = getMatchingProducts(raw);
-          if (partialMatches.length === 1) {
-            product = partialMatches[0];
-          }
+          if (partialMatches.length === 1) product = partialMatches[0];
         }
       }
 
       if (product) {
-        const cartItem = cart.find(item => normalizeSku(item.sku) === normalizeSku(product.sku));
-        const currentCartQty = cartItem ? cartItem.quantity : 0;
+        const cleanSku = normalizeSku(product.sku);
+        const currentCartQty = cart
+          .filter(item => normalizeSku(item.sku) === cleanSku)
+          .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
         if (currentCartQty < product.quantity) {
           skuError.classList.add('opacity-0');
           addToCart(product);
@@ -1081,38 +1107,95 @@
 
     function addToCart(product) {
       const cleanSku = normalizeSku(product.sku);
-      const existingItem = cart.find(item => normalizeSku(item.sku) === cleanSku);
+      const existingItem = cart.find(item => normalizeSku(item.sku) === cleanSku && !item.isAddon);
       if (existingItem) {
         existingItem.quantity += 1;
       } else {
-        cart.push({ sku: cleanSku, category: product.category, name: product.name, price: product.price, quantity: 1 });
+        cart.push({
+          sku: cleanSku,
+          category: product.category,
+          name: product.name,
+          price: Number(product.price) || 0,
+          quantity: 1,
+          isAddon: false
+        });
       }
       renderCart();
       setTimeout(() => { cartContainer.scrollTop = cartContainer.scrollHeight; }, 50);
     }
 
-    function updateQuantity(sku, delta) {
-      const cleanSku = normalizeSku(sku);
-      const itemIndex = cart.findIndex(item => normalizeSku(item.sku) === cleanSku);
-      const product = inventory.find(item => normalizeSku(item.sku) === cleanSku);
-      if (itemIndex > -1 && product) {
-        const newQty = cart[itemIndex].quantity + delta;
-        if (newQty > product.quantity) {
+    function addAddonToCart(type) {
+      if (cart.length === 0) return;
+      const isBackpack = type === 'backpack';
+      const sku = isBackpack ? 'ADDON-BAG888' : 'ADDON-CANVAS390';
+      const name = isBackpack ? '加購｜後背包' : '加購｜帆布袋';
+      const price = isBackpack ? 888 : 390;
+      const category = isBackpack ? '包包' : '小物';
+
+      const invMatch = inventory.find(i =>
+        normalizeSku(i.sku) === sku || (i.name && i.name.includes(isBackpack ? '後背包' : '帆布袋'))
+      );
+      const targetSku = invMatch ? normalizeSku(invMatch.sku) : sku;
+
+      const existing = cart.find(i => normalizeSku(i.sku) === targetSku && i.isAddon);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          sku: targetSku,
+          category,
+          name,
+          price,
+          quantity: 1,
+          isAddon: true
+        });
+      }
+      renderCart();
+      setTimeout(() => { cartContainer.scrollTop = cartContainer.scrollHeight; }, 50);
+    }
+
+    function updateCartIndexQty(index, delta) {
+      if (!cart[index]) return;
+      const item = cart[index];
+      const cleanSku = normalizeSku(item.sku);
+      const product = inventory.find(i => normalizeSku(i.sku) === cleanSku);
+
+      if (delta > 0 && product && !item.isAddon) {
+        const totalSkuQty = cart
+          .filter(c => normalizeSku(c.sku) === cleanSku)
+          .reduce((sum, c) => sum + (Number(c.quantity) || 0), 0);
+        if (totalSkuQty + delta > product.quantity) {
           showSkuError(`庫存僅剩 ${product.quantity} 件`);
           return;
         }
-        cart[itemIndex].quantity = newQty;
-        if (cart[itemIndex].quantity <= 0) cart.splice(itemIndex, 1);
+      }
+
+      const nextQty = (Number(item.quantity) || 0) + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        item.quantity = nextQty;
       }
       renderCart();
-      skuInput.focus();
     }
 
-    function removeFromCart(sku) {
-      const cleanSku = normalizeSku(sku);
-      cart = cart.filter(item => normalizeSku(item.sku) !== cleanSku);
+    function removeCartIndex(index) {
+      if (index < 0 || index >= cart.length) return;
+      cart.splice(index, 1);
       renderCart();
-      skuInput.focus();
+    }
+
+    function updateCartItemPrice(index, rawVal) {
+      if (!cart[index]) return;
+      const parsed = parseInt(rawVal, 10);
+      cart[index].customUnitPrice = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+      renderCart();
+    }
+
+    function resetCartItemPrice(index) {
+      if (!cart[index]) return;
+      delete cart[index].customUnitPrice;
+      renderCart();
     }
 
     function clearCart() {
@@ -1123,7 +1206,37 @@
       document.querySelector('input[name="payment"][value="現金"]').checked = true;
     }
 
+    function updatePromoBanner(finalTotal) {
+      const promoBanner = document.getElementById('promo-hint-banner');
+      if (!promoBanner) return;
+
+      if (cart.length === 0) {
+        promoBanner.innerHTML = `
+          <i class="ph ph-gift text-amber-600 text-base shrink-0"></i>
+          <span>折扣後滿 <strong>$3,000</strong> 送帆布袋｜滿 <strong>$6,000</strong> 贈後背包</span>`;
+        return;
+      }
+
+      if (finalTotal >= 6000) {
+        promoBanner.innerHTML = `
+          <i class="ph ph-sparkle text-emerald-600 text-base shrink-0"></i>
+          <span class="text-emerald-700 font-bold">折扣後已滿 $6,000：符合贈送「後背包」資格</span>`;
+      } else if (finalTotal >= 3000) {
+        const diffTo6000 = 6000 - finalTotal;
+        promoBanner.innerHTML = `
+          <i class="ph ph-gift text-rose-600 text-base shrink-0"></i>
+          <span><strong class="text-rose-700">折扣後已滿 $3,000：送帆布袋</strong>（再差 <strong>$${diffTo6000.toLocaleString()}</strong> 贈後背包）</span>`;
+      } else {
+        const diffTo3000 = 3000 - finalTotal;
+        promoBanner.innerHTML = `
+          <i class="ph ph-gift text-amber-600 text-base shrink-0"></i>
+          <span>折扣後再差 <strong class="text-rose-600">$${diffTo3000.toLocaleString()}</strong> 送帆布袋｜滿 <strong>$6,000</strong> 贈後背包</span>`;
+      }
+    }
+
     function renderCart() {
+      const addonSection = document.getElementById('addon-section');
+
       if (cart.length === 0) {
         cartContainer.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-stone-300">
@@ -1135,78 +1248,83 @@
         checkoutBtn.disabled = true;
         cartTotalEl.innerText = '0';
         cartOriginalTotalEl.classList.add('hidden');
+        if (addonSection) addonSection.classList.add('hidden');
+        updatePromoBanner(0);
         return;
       }
 
       checkoutBtn.disabled = false;
-      let originalTotal = 0;
-      let finalTotal = 0;
-      cartContainer.innerHTML = cart.map(item => {
-        const itemTotal = item.price * item.quantity;
-        originalTotal += itemTotal;
+      if (addonSection) addonSection.classList.remove('hidden');
+
+      cartContainer.innerHTML = cart.map((item, idx) => {
+        const basePrice = Number(item.price) || 0;
         const meta = getDiscountMeta(item.category);
-        const itemFinalTotal = meta.discounted ? Math.round(itemTotal * discountRate) : itemTotal;
-        finalTotal += itemFinalTotal;
-        const discountTag = meta.discounted ? `<span class="text-[10px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded ml-1 font-bold">${meta.label}</span>` : '';
+        const computedDiscountedUnit = (!item.isAddon && meta.discounted)
+          ? Math.round(basePrice * discountRate)
+          : basePrice;
+        const effectiveUnit = getEffectiveUnitPrice(item);
+        const hasCustom = typeof item.customUnitPrice === 'number' && !Number.isNaN(item.customUnitPrice);
+        const showDiscountBadge = !item.isAddon && !hasCustom && meta.discounted;
+        const showStrikePrice = effectiveUnit !== basePrice;
 
         return `
           <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] relative group">
             <div class="flex-1 pr-3 overflow-hidden">
-              <div class="flex items-center gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
                 <span class="text-[10px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded tracking-wider border border-stone-200">${item.sku}</span>
                 <span class="text-[10px] text-stone-400 border border-stone-200 px-1.5 py-0.5 rounded">${item.category || '未分類'}</span>
-                ${discountTag}
+                ${item.isAddon ? `<span class="text-[10px] bg-stone-800 text-white px-1.5 py-0.5 rounded font-bold">加價購</span>` : ''}
+                ${showDiscountBadge ? `<span class="text-[10px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded font-bold">${meta.label}</span>` : ''}
+                ${hasCustom ? `<span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">已改價</span>` : ''}
               </div>
               <h4 class="text-sm font-medium text-stone-800 truncate pr-4">${item.name}</h4>
-              <div class="flex items-baseline gap-2 mt-1">
-                <p class="text-xs text-[#8b7e74] font-semibold">$${(itemFinalTotal / item.quantity).toLocaleString()}</p>
-                ${discountTag ? `<p class="text-[10px] text-stone-400 line-through">$${item.price.toLocaleString()}</p>` : ''}
+              <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                <label class="text-xs text-stone-400" for="cart-price-${idx}">單價 $</label>
+                <input
+                  id="cart-price-${idx}"
+                  type="number"
+                  min="0"
+                  value="${effectiveUnit}"
+                  onchange="updateCartItemPrice(${idx}, this.value)"
+                  class="w-24 px-2 py-1 text-xs font-bold text-[#8b7e74] bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:border-[#8b7e74]"
+                >
+                ${showStrikePrice ? `<span class="text-[10px] text-stone-400 line-through">$${basePrice.toLocaleString()}</span>` : ''}
+                ${hasCustom ? `<button type="button" onclick="resetCartItemPrice(${idx})" class="text-[10px] text-stone-400 hover:text-stone-700 underline">還原</button>` : ''}
               </div>
             </div>
             <div class="flex flex-col items-end gap-2 shrink-0">
-              <button onclick="removeFromCart('${item.sku}')" class="text-stone-300 hover:text-red-500 absolute top-3 right-3 bg-stone-50 p-1 rounded-md transition-colors">
+              <button onclick="removeCartIndex(${idx})" class="text-stone-300 hover:text-red-500 absolute top-3 right-3 bg-stone-50 p-1 rounded-md transition-colors">
                 <i class="ph ph-x text-sm font-bold"></i>
               </button>
               <div class="flex items-center gap-3 bg-stone-50 rounded-xl p-1 border border-stone-200 mt-4 shadow-sm">
-                <button onclick="updateQuantity('${item.sku}', -1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:bg-white hover:text-stone-800 hover:shadow-sm rounded-lg transition-all active:scale-95">
+                <button onclick="updateCartIndexQty(${idx}, -1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:bg-white hover:text-stone-800 hover:shadow-sm rounded-lg transition-all active:scale-95">
                   <i class="ph ph-minus font-bold"></i>
                 </button>
                 <span class="w-5 text-center text-sm font-bold text-stone-800">${item.quantity}</span>
-                <button onclick="updateQuantity('${item.sku}', 1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:bg-white hover:text-stone-800 hover:shadow-sm rounded-lg transition-all active:scale-95">
+                <button onclick="updateCartIndexQty(${idx}, 1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:bg-white hover:text-stone-800 hover:shadow-sm rounded-lg transition-all active:scale-95">
                   <i class="ph ph-plus font-bold"></i>
                 </button>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
+      const { originalTotal, finalTotal } = computeCartTotals();
       cartTotalEl.innerText = finalTotal.toLocaleString();
-      if (discountRate < 1 && originalTotal !== finalTotal) {
+      if (originalTotal !== finalTotal) {
         cartOriginalTotalEl.innerText = `$${originalTotal.toLocaleString()}`;
         cartOriginalTotalEl.classList.remove('hidden');
       } else {
         cartOriginalTotalEl.classList.add('hidden');
       }
+
+      updatePromoBanner(finalTotal);
     }
 
     async function processCheckout() {
       if (cart.length === 0) return;
 
-      let originalTotal = 0;
-      let finalTotal = 0;
-      let hasDiscountedItem = false;
-      cart.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-        originalTotal += itemTotal;
-        if (discountRate < 1 && isEligibleForDiscount(item.category)) {
-          finalTotal += Math.round(itemTotal * discountRate);
-          hasDiscountedItem = true;
-        } else {
-          finalTotal += itemTotal;
-        }
-      });
-
+      const { originalTotal, finalTotal, hasDiscountedItem } = computeCartTotals();
       const discountLabel = hasDiscountedItem ? (discountRate === 0.95 ? '95 折' : '9 折') : '';
       const paymentMethodInput = document.querySelector('input[name="payment"]:checked');
       const paymentMethod = paymentMethodInput ? paymentMethodInput.value : '現金';
@@ -1229,7 +1347,13 @@
         discountLabel,
         originalTotal,
         finalTotal,
-        items: cart.map(i => ({ sku: normalizeSku(i.sku), category: i.category || '未分類', name: i.name, qty: i.quantity, price: i.price }))
+        items: cart.map(i => ({
+          sku: normalizeSku(i.sku),
+          category: i.category || '未分類',
+          name: i.name,
+          qty: i.quantity,
+          price: getEffectiveUnitPrice(i)
+        }))
       };
 
       try {
@@ -1240,7 +1364,6 @@
             inventory[invIndex].quantity = Math.max(0, inventory[invIndex].quantity - cartItem.quantity);
           }
         });
-
         salesHistory.unshift(orderData);
         saveToLocal();
         renderInventory();
@@ -1370,8 +1493,7 @@
             return `
               <div class="text-sm text-stone-700 mb-1 flex justify-between items-center gap-4">
                 <div>
-                  <span class="text-stone-400 mr-1">[${item.sku}]</span> ${item.name}
-                  <span class="font-bold text-stone-800 ml-1">x${item.qty}</span>
+                  <span class="text-stone-400 mr-1">[${item.sku}]</span> ${item.name} <span class="font-bold text-stone-800 ml-1">x${item.qty}</span>
                 </div>
                 <div class="text-stone-500 font-medium">$${itemTotal.toLocaleString()}</div>
               </div>`;
