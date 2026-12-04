@@ -96,27 +96,27 @@
           </button>
         </div>
 
-        <div class="flex-1 min-h-[250px] md:min-h-0 overflow-y-auto custom-scroll p-4 space-y-3 bg-stone-50/50" id="cart-container"></div>
+        <div class="flex-1 min-h-[340px] md:min-h-[360px] overflow-y-auto custom-scroll p-4 space-y-3 bg-stone-50/50" id="cart-container"></div>
 
-        <div class="p-5 md:p-6 bg-white border-t border-stone-100 shrink-0 flex flex-col gap-3.5">
+        <div class="p-4 md:p-5 bg-white border-t border-stone-100 shrink-0 flex flex-col gap-2.5">
           <!-- 折扣後總金額滿額贈提示 -->
-          <div id="promo-hint-banner" class="bg-amber-50/80 border border-amber-200/80 text-stone-700 text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+          <div id="promo-hint-banner" class="bg-amber-50/80 border border-amber-200/80 text-stone-700 text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-2">
             <i class="ph ph-gift text-amber-600 text-base shrink-0"></i>
             <span>折扣後滿 <strong>$3,000</strong> 送帆布袋｜滿 <strong>$6,000</strong> 贈後背包</span>
           </div>
 
           <!-- 有購買商品時顯示的加價購快捷按鈕 -->
-          <div id="addon-section" class="hidden bg-stone-50 border border-stone-200 p-3 rounded-xl flex flex-col gap-2">
+          <div id="addon-section" class="hidden bg-stone-50 border border-stone-200 px-3 py-2.5 rounded-xl flex flex-col gap-2">
             <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-600">
               <i class="ph ph-sparkle text-[#8b7e74]"></i>
               <span>加價購專區</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="addAddonToCart('canvas')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
+              <button type="button" onclick="addAddonToCart('canvas')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs sm:text-sm font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
                 <span>帆布袋</span>
                 <span class="text-[#8b7e74]">$390</span>
               </button>
-              <button type="button" onclick="addAddonToCart('backpack')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
+              <button type="button" onclick="addAddonToCart('backpack')" class="py-2 px-3 bg-white hover:bg-stone-100 border border-stone-200 rounded-xl text-xs sm:text-sm font-bold text-stone-700 transition-all active:scale-95 flex items-center justify-between shadow-2xs">
                 <span>後背包</span>
                 <span class="text-[#8b7e74]">$888</span>
               </button>
@@ -150,12 +150,12 @@
           <div class="bg-rose-50/50 border border-rose-100 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <i class="ph ph-tag text-rose-400 text-lg shrink-0"></i>
-              <span class="text-sm font-medium text-stone-700">僅包包/服飾折扣</span>
+              <span class="text-sm sm:text-base font-medium text-stone-700">僅包包/服飾折扣</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 bg-white/80 p-1 rounded-xl border border-rose-100">
-              <button type="button" id="discount-btn-none" onclick="setDiscountRate(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-stone-800 text-white shadow-xs font-bold">不打折</button>
-              <button type="button" id="discount-btn-95" onclick="setDiscountRate(0.95)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50">95 折</button>
-              <button type="button" id="discount-btn-90" onclick="setDiscountRate(0.9)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50">9 折</button>
+              <button type="button" id="discount-btn-none" onclick="setDiscountRate(1)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm transition-all bg-stone-800 text-white shadow-xs font-bold">不打折</button>
+              <button type="button" id="discount-btn-95" onclick="setDiscountRate(0.95)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:bg-rose-50">95 折</button>
+              <button type="button" id="discount-btn-90" onclick="setDiscountRate(0.9)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:bg-rose-50">9 折</button>
             </div>
           </div>
 
@@ -509,9 +509,9 @@
     function setDiscountRate(rate) {
       discountRate = rate;
       const styles = {
-        active: 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-rose-500 text-white shadow-xs font-bold',
-        noneActive: 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-stone-800 text-white shadow-xs font-bold',
-        inactive: 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 hover:bg-rose-50'
+        active: 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-rose-500 text-white shadow-xs font-bold',
+        noneActive: 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-stone-800 text-white shadow-xs font-bold',
+        inactive: 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:bg-rose-50'
       };
       const btnNone = document.getElementById('discount-btn-none');
       const btn95 = document.getElementById('discount-btn-95');
@@ -1259,44 +1259,41 @@
       cartContainer.innerHTML = cart.map((item, idx) => {
         const basePrice = Number(item.price) || 0;
         const meta = getDiscountMeta(item.category);
-        const computedDiscountedUnit = (!item.isAddon && meta.discounted)
-          ? Math.round(basePrice * discountRate)
-          : basePrice;
         const effectiveUnit = getEffectiveUnitPrice(item);
         const hasCustom = typeof item.customUnitPrice === 'number' && !Number.isNaN(item.customUnitPrice);
         const showDiscountBadge = !item.isAddon && !hasCustom && meta.discounted;
         const showStrikePrice = effectiveUnit !== basePrice;
 
         return `
-          <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] relative group">
-            <div class="flex-1 pr-3 overflow-hidden">
+          <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-stone-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] relative group min-h-[104px]">
+            <div class="flex-1 pr-4 overflow-hidden">
               <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                <span class="text-[10px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded tracking-wider border border-stone-200">${item.sku}</span>
-                <span class="text-[10px] text-stone-400 border border-stone-200 px-1.5 py-0.5 rounded">${item.category || '未分類'}</span>
-                ${item.isAddon ? `<span class="text-[10px] bg-stone-800 text-white px-1.5 py-0.5 rounded font-bold">加價購</span>` : ''}
-                ${showDiscountBadge ? `<span class="text-[10px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded font-bold">${meta.label}</span>` : ''}
-                ${hasCustom ? `<span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">已改價</span>` : ''}
+                <span class="text-[11px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded tracking-wider border border-stone-200">${item.sku}</span>
+                <span class="text-[11px] text-stone-400 border border-stone-200 px-1.5 py-0.5 rounded">${item.category || '未分類'}</span>
+                ${item.isAddon ? `<span class="text-[11px] bg-stone-800 text-white px-1.5 py-0.5 rounded font-bold">加價購</span>` : ''}
+                ${showDiscountBadge ? `<span class="text-[11px] bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded font-bold">${meta.label}</span>` : ''}
+                ${hasCustom ? `<span class="text-[11px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">已改價</span>` : ''}
               </div>
-              <h4 class="text-sm font-medium text-stone-800 truncate pr-4">${item.name}</h4>
-              <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                <label class="text-xs text-stone-400" for="cart-price-${idx}">單價 $</label>
+              <h4 class="text-base font-bold text-stone-800 truncate pr-6">${item.name}</h4>
+              <div class="flex items-center gap-2 mt-2 flex-wrap">
+                <label class="text-xs sm:text-sm text-stone-500 font-medium" for="cart-price-${idx}">單價 $</label>
                 <input
                   id="cart-price-${idx}"
                   type="number"
                   min="0"
                   value="${effectiveUnit}"
                   onchange="updateCartItemPrice(${idx}, this.value)"
-                  class="w-24 px-2 py-1 text-xs font-bold text-[#8b7e74] bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:border-[#8b7e74]"
+                  class="w-28 px-2.5 py-1.5 text-sm font-bold text-[#8b7e74] bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:border-[#8b7e74]"
                 >
-                ${showStrikePrice ? `<span class="text-[10px] text-stone-400 line-through">$${basePrice.toLocaleString()}</span>` : ''}
-                ${hasCustom ? `<button type="button" onclick="resetCartItemPrice(${idx})" class="text-[10px] text-stone-400 hover:text-stone-700 underline">還原</button>` : ''}
+                ${showStrikePrice ? `<span class="text-xs text-stone-400 line-through">$${basePrice.toLocaleString()}</span>` : ''}
+                ${hasCustom ? `<button type="button" onclick="resetCartItemPrice(${idx})" class="text-xs text-stone-400 hover:text-stone-700 underline">還原</button>` : ''}
               </div>
             </div>
-            <div class="flex flex-col items-end gap-2 shrink-0">
-              <button onclick="removeCartIndex(${idx})" class="text-stone-300 hover:text-red-500 absolute top-3 right-3 bg-stone-50 p-1 rounded-md transition-colors">
+            <div class="flex flex-col items-end justify-between self-stretch shrink-0">
+              <button onclick="removeCartIndex(${idx})" class="text-stone-300 hover:text-red-500 bg-stone-50 p-1.5 rounded-md transition-colors">
                 <i class="ph ph-x text-sm font-bold"></i>
               </button>
-              <div class="flex items-center gap-3 bg-stone-50 rounded-xl p-1 border border-stone-200 mt-4 shadow-sm">
+              <div class="flex items-center gap-2.5 bg-stone-50 rounded-xl p-1 border border-stone-200 shadow-sm">
                 <button onclick="updateCartIndexQty(${idx}, -1)" class="w-8 h-8 flex items-center justify-center text-stone-500 hover:bg-white hover:text-stone-800 hover:shadow-sm rounded-lg transition-all active:scale-95">
                   <i class="ph ph-minus font-bold"></i>
                 </button>
